@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calculator cădere de tensiune pe cablu</title>
+<style>
+  :root {
+    --bg: #f3f5f8;
+    --card: #ffffff;
+    --text: #1d2433;
+    --muted: #5d6779;
+    --border: #d9dee7;
+    --accent: #1f6feb;
+    --ok-bg: #e7f6ec;
+    --ok: #17703a;
+    --warn-bg: #fdecec;
+    --warn: #b42318;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #10141b;
+      --card: #1a202b;
+      --text: #e6e9ef;
+      --muted: #9aa3b2;
+      --border: #2c3442;
+      --accent: #4d8ff7;
+      --ok-bg: #12301e;
+      --ok: #6fd393;
+      --warn-bg: #3a1716;
+      --warn: #ff8a80;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.45;
+  }
+  main {
+    max-width: 640px;
+    margin: 0 auto;
+    padding: 20px 16px 40px;
+  }
+  h1 { font-size: 1.45rem; margin: 4px 0 4px; }
+  .sub { color: var(--muted); margin: 0 0 18px; font-size: .95rem; }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 18px;
+    margin-bottom: 16px;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+  .full { grid-column: 1 / -1; }
+  label {
+    display: block;
+    font-size: .85rem;
+    font-weight: 600;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+  input, select {
+    width: 100%;
+    font-size: 1rem;          /* >=16px: fără zoom automat pe iPhone */
+    padding: 11px 12px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--bg);
+    color: var(--text);
+  }
+  input:focus, select:focus {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+  }
+  .seg {
+    display: flex;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .seg input { display: none; }
+  .seg label {
+    flex: 1;
+    margin: 0;
+    text-align: center;
+    padding: 11px 6px;
+    cursor: pointer;
+    font-size: .95rem;
+    color: var(--text);
+    background: var(--bg);
+    user-select: none;
+  }
+  .seg label + input + label { border-left: 1px solid var(--border); }
+  .seg input:checked + label {
+    background: var(--accent);
+    color: #fff;
+  }
+  .results {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .stat {
+    background: var(--bg);
+    border-radius: 12px;
+    padding: 14px;
+    text-align: center;
+  }
+  .stat .val { font-size: 1.7rem; font-weight: 700; }
+  .stat .lbl { font-size: .8rem; color: var(--muted); }
+  .alert {
+    border-radius: 12px;
+    padding: 12px 14px;
+    margin-top: 14px;
+    font-weight: 600;
+  }
+  .alert.ok { background: var(--ok-bg); color: var(--ok); }
+  .alert.warn { background: var(--warn-bg); color: var(--warn); }
+  .reco {
+    margin-top: 14px;
+    padding: 12px 14px;
+    border: 1px dashed var(--border);
+    border-radius: 12px;
+  }
+  .reco strong { font-size: 1.15rem; }
+  .note { font-size: .8rem; color: var(--muted); margin-top: 10px; }
+  .error { color: var(--warn); font-weight: 600; }
+  @media (max-width: 420px) {
+    .grid, .results { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <h1>Cădere de tensiune pe cablu</h1>
+  <p class="sub">Calcul rapid pentru circuite monofazate (230 V) și trifazate (400 V).</p>
+
+  <form class="card" id="form" onsubmit="return false">
+    <div class="grid">
+      <div class="full">
+        <label>Sistem</label>
+        <div class="seg">
+          <input type="radio" name="sistem" id="mono" value="mono" checked>
+          <label for="mono">Monofazat 230 V</label>
+          <input type="radio" name="sistem" id="tri" value="tri">
+          <label for="tri">Trifazat 400 V</label>
+        </div>
+      </div>
+
+      <div class="full">
+        <label>Material conductor</label>
+        <div class="seg">
+          <input type="radio" name="material" id="cu" value="cu" checked>
+          <label for="cu">Cupru</label>
+          <input type="radio" name="material" id="al" value="al">
+          <label for="al">Aluminiu</label>
+        </div>
+      </div>
+
+      <div>
+        <label for="lungime">Lungime (m)</label>
+        <input type="number" id="lungime" inputmode="decimal" min="0" step="any" value="30">
+      </div>
+      <div>
+        <label for="curent">Curent (A)</label>
+        <input type="number" id="curent" inputmode="decimal" min="0" step="any" value="16">
+      </div>
+      <div>
+        <label for="sectiune">Secțiune (mm²)</label>
+        <select id="sectiune"></select>
+      </div>
+      <div>
+        <label for="limita">Limită admisă (%)</label>
+        <input type="number" id="limita" inputmode="decimal" min="0.1" step="0.1" value="3">
+      </div>
+    </div>
+  </form>
+
+  <section class="card" id="rezultat" aria-live="polite"></section>
+
+  <p class="note">
+    Formule: monofazat ΔU = 2·L·I / (γ·S), trifazat ΔU = √3·L·I / (γ·S), cu
+    γ<sub>Cu</sub> = 57 și γ<sub>Al</sub> = 34 m/(Ω·mm²). Se ia în calcul doar rezistența
+    conductorului (cos φ = 1, fără reactanță) — suficient pentru secțiuni mici și medii.
+    Secțiunea recomandată acoperă doar căderea de tensiune; verifică separat și curentul
+    maxim admis al cablului și protecția.
+  </p>
+</main>
+
+<script>
+  const SECTIUNI = [1.5, 2.5, 4, 6, 10, 16, 25, 35, 50, 70, 95, 120, 150, 185, 240, 300, 400, 500, 630];
+  const GAMMA = { cu: 57, al: 34 };                    // conductivitate, m/(Ω·mm²)
+  const SISTEM = {
+    mono: { U: 230, k: 2 },
+    tri:  { U: 400, k: Math.sqrt(3) }
+  };
+
+  const $ = id => document.getElementById(id);
+  const sel = $("sectiune");
+  for (const s of SECTIUNI) {
+    const o = document.createElement("option");
+    o.value = s;
+    o.textContent = String(s).replace(".", ",") + " mm²";
+    if (s === 2.5) o.selected = true;
+    sel.appendChild(o);
+  }
+
+  const fmt = (x, d = 2) => x.toLocaleString("ro-RO", { minimumFractionDigits: d, maximumFractionDigits: d });
+  const fmtS = s => String(s).replace(".", ",") + " mm²";
+
+  function calculeaza() {
+    const sistem = document.querySelector('input[name="sistem"]:checked').value;
+    const material = document.querySelector('input[name="material"]:checked').value;
+    const L = parseFloat($("lungime").value);
+    const I = parseFloat($("curent").value);
+    const S = parseFloat(sel.value);
+    const lim = parseFloat($("limita").value);
+    const out = $("rezultat");
+
+    if (!(L > 0) || !(I > 0) || !(lim > 0)) {
+      out.innerHTML = '<p class="error">Introdu valori pozitive pentru lungime, curent și limită.</p>';
+      return;
+    }
+
+    const { U, k } = SISTEM[sistem];
+    const g = GAMMA[material];
+    const dU = k * L * I / (g * S);
+    const pct = dU / U * 100;
+    const depaseste = pct > lim;
+
+    // cea mai mică secțiune standard care se încadrează în limită
+    const sMin = k * L * I * 100 / (g * lim * U);
+    const reco = SECTIUNI.find(s => s >= sMin);
+
+    let recoHtml;
+    if (reco === undefined) {
+      recoHtml = `Nicio secțiune standard (până la 630 mm²) nu se încadrează în ${fmt(lim, 1)}%.
+        Ar fi nevoie de minim ${fmt(sMin, 0)} mm² — ia în calcul conductoare în paralel
+        sau reducerea lungimii.`;
+    } else {
+      const pctReco = k * L * I / (g * reco) / U * 100;
+      recoHtml = `Secțiunea minimă recomandată: <strong>${fmtS(reco)}</strong>
+        <div class="note" style="margin-top:4px">cădere de ${fmt(pctReco)}% la această secțiune
+        (minim teoretic ${fmt(sMin)} mm²)</div>`;
+    }
+
+    out.innerHTML = `
+      <div class="results">
+        <div class="stat"><div class="val">${fmt(dU)} V</div><div class="lbl">cădere de tensiune</div></div>
+        <div class="stat"><div class="val">${fmt(pct)}%</div><div class="lbl">din ${U} V</div></div>
+      </div>
+      <div class="alert ${depaseste ? "warn" : "ok"}">
+        ${depaseste
+          ? `⚠ Depășește limita de ${fmt(lim, 1)}%! Mărește secțiunea.`
+          : `✓ În limita de ${fmt(lim, 1)}%.`}
+      </div>
+      <div class="reco">${recoHtml}</div>`;
+  }
+
+  document.querySelectorAll("input, select").forEach(el => {
+    el.addEventListener("input", calculeaza);
+    el.addEventListener("change", calculeaza);
+  });
+  calculeaza();
+</script>
+</body>
+</html>
