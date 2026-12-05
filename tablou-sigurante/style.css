@@ -409,6 +409,406 @@ button:focus-visible {
 }
 
 /* =========================================================
+   JOCUL (Etapa 3)
+   ========================================================= */
+
+/* Elementele cu atributul „hidden” nu se văd, orice ar zice alte reguli */
+[hidden] {
+  display: none !important;
+}
+
+button:disabled {
+  cursor: not-allowed;
+}
+
+/* ---------- Butoane ---------- */
+.antet-dreapta {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.butoane-antet {
+  display: flex;
+  gap: 8px;
+}
+
+.butoane-antet .buton-contur {
+  flex: 1;
+}
+
+.buton-contur {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 2px solid var(--panou-margine);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-weight: 600;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+}
+
+.buton-galben {
+  min-height: 48px;
+  padding: 0 22px;
+  border: none;
+  border-radius: 8px;
+  background: var(--galben);
+  color: var(--text-inchis);
+  font-family: var(--font-titlu);
+  font-weight: 900;
+  font-size: 17px;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.buton-inchis {
+  width: 100%;
+  min-height: 48px;
+  margin-top: 12px;
+  border: none;
+  border-radius: 8px;
+  background: var(--text-inchis);
+  color: var(--galben);
+  font-family: var(--font-mono);
+  font-weight: 600;
+  font-size: 14px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+}
+
+.buton-inchis:disabled,
+.buton-negru:disabled {
+  opacity: 0.45;
+}
+
+/* ---------- Panouri: start, setări, rezultat ---------- */
+.panou {
+  background: var(--panou);
+  border: 2px solid var(--panou-margine);
+  border-radius: 14px;
+  padding: 18px;
+  margin-bottom: 14px;
+}
+
+.titlu-sectiune {
+  font-family: var(--font-titlu);
+  font-weight: 900;
+  text-transform: uppercase;
+  font-size: 22px;
+  margin-bottom: 10px;
+}
+
+.pasi {
+  margin: 0 0 14px;
+  padding-left: 22px;
+}
+
+.pasi li {
+  margin-bottom: 6px;
+}
+
+.start-info {
+  color: var(--text-gri);
+  font-size: 14px;
+  margin-bottom: 14px;
+}
+
+.butoane-start {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* ---------- Cartea cu afirmația ---------- */
+.carte {
+  background: var(--crem);
+  color: var(--text-inchis);
+  border-left: 8px solid var(--galben);
+  border-radius: 12px;
+  padding: 14px;
+  margin-bottom: 14px;
+}
+
+/* Pe telefon, cartea rămâne lipită sus cât derulezi */
+.carte.lipita {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  box-shadow: 0 10px 20px rgba(0, 0, 0, 0.5);
+}
+
+.carte-bara {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: #4a4740;
+}
+
+.cronometru {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.cronometru-pista {
+  flex: 1;
+  height: 8px;
+  background: #cfc9bc;
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.cronometru-umplere {
+  width: 100%;
+  height: 100%;
+  background: var(--verde-pornit);
+}
+
+.cronometru.urgent .cronometru-umplere {
+  background: var(--rosu-sarit);
+}
+
+.cronometru-text {
+  min-width: 3.5em;
+  text-align: right;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.carte-tip {
+  margin-top: 10px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: #5d5a54;
+}
+
+.carte-text {
+  margin: 6px 0 8px;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.carte-instructiune {
+  font-size: 13px;
+  color: #4a4740;
+}
+
+.carte-mesaj {
+  margin-top: 8px;
+  padding: 6px 10px;
+  border-radius: 6px;
+  background: #fdf0b8;
+  font-size: 13px;
+}
+
+/* Variantele (falsificare, repară) */
+.variante {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.varianta {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  min-height: 44px;
+  padding: 10px 12px;
+  background: #fff;
+  color: var(--text-inchis);
+  border: 2px solid #cfc9bc;
+  border-radius: 8px;
+  text-align: left;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.varianta:disabled {
+  color: var(--text-inchis);
+  cursor: default;
+}
+
+.varianta-litera {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 4px;
+  background: var(--text-inchis);
+  color: var(--galben);
+  font-family: var(--font-mono);
+  font-weight: 600;
+  font-size: 13px;
+}
+
+.varianta.corecta {
+  border-color: var(--verde-pornit);
+  background: #d9efe2;
+}
+
+.varianta.gresita {
+  border-color: var(--rosu-sarit);
+  background: #fbe0d3;
+}
+
+/* Explicația de după răspuns */
+.feedback {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 2px dashed #cfc9bc;
+}
+
+.feedback-titlu {
+  font-family: var(--font-titlu);
+  font-weight: 900;
+  font-size: 18px;
+  text-transform: uppercase;
+}
+
+.feedback-corect .feedback-titlu { color: var(--verde-pornit); }
+.feedback-partial .feedback-titlu { color: #92400e; }
+.feedback-gresit .feedback-titlu,
+.feedback-timp .feedback-titlu { color: var(--rosu-sarit); }
+
+.feedback-explicatie {
+  margin: 6px 0;
+  font-size: 14px;
+}
+
+.feedback-raspuns {
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.feedback-sig {
+  margin-top: 8px;
+  padding: 8px 10px;
+  background: #fff;
+  border-radius: 8px;
+  font-size: 13px;
+}
+
+.feedback-sig .sig-fraza {
+  margin-bottom: 6px;
+}
+
+/* ---------- Siguranțele în timpul jocului ---------- */
+.siguranta.selectat {
+  border-color: var(--galben);
+  box-shadow: 0 0 0 3px var(--galben);
+}
+
+.siguranta.selectat .sig-stare {
+  background: var(--text-inchis);
+  color: var(--galben);
+}
+
+/* Arată răspunsul corect după o greșeală */
+.siguranta.arata-corect,
+.q0.arata-corect {
+  outline: 3px dashed var(--verde-contor);
+  outline-offset: 3px;
+}
+
+/* Clipește roșu de 2 ori */
+@keyframes clipeste-rosu {
+  0%, 100% { background-color: var(--crem); }
+  50% { background-color: #ef4444; }
+}
+
+@keyframes clipeste-rosu-q0 {
+  0%, 100% { background-color: var(--galben); }
+  50% { background-color: #ef4444; }
+}
+
+.siguranta.clipeste {
+  animation: clipeste-rosu 300ms ease-in-out 2;
+}
+
+.q0.clipeste {
+  animation: clipeste-rosu-q0 300ms ease-in-out 2;
+}
+
+/* Siguranță dezactivată din reguli */
+.siguranta.dezactivat {
+  background: #5b5f66;
+  color: #24272b;
+  opacity: 0.5;
+}
+
+.siguranta.dezactivat .sig-stare,
+.siguranta.dezactivat .sig-maneta {
+  background: #3a3d42;
+}
+
+/* Când cartea nu se rezolvă din siguranțe, tabloul se estompează */
+.tablou.inactiv .siguranta,
+.tablou.inactiv .q0 {
+  opacity: 0.5;
+}
+
+/* Mod greu: reparația e ascunsă până după răspuns */
+.tablou.ascunde-reparatia .sig-reparatie-bloc {
+  visibility: hidden;
+}
+
+/* ---------- Rezultatul ---------- */
+.rezultat-cifre {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.cifra {
+  padding: 10px 6px;
+  background: var(--fundal);
+  border-radius: 10px;
+  text-align: center;
+}
+
+.cifra-valoare {
+  font-family: var(--font-titlu);
+  font-weight: 900;
+  font-size: 26px;
+  line-height: 1.1;
+}
+
+.cifra-eticheta {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--text-gri);
+}
+
+/* Cine preferă mai puțină mișcare nu vede animații */
+@media (prefers-reduced-motion: reduce) {
+  .sig-maneta { transition: none; }
+  .siguranta.clipeste,
+  .q0.clipeste { animation-duration: 1ms; }
+}
+
+/* =========================================================
    ECRANE MARI (700px și peste): laptop, tabletă
    ========================================================= */
 @media (min-width: 700px) {
@@ -432,10 +832,13 @@ button:focus-visible {
     font-size: 16px;
   }
 
-  .caseta-contor {
-    display: block;
+  .antet-dreapta {
     flex-shrink: 0;
     width: 220px;
+  }
+
+  .caseta-contor {
+    display: block;
     padding: 14px 16px;
     text-align: right;
   }
@@ -517,5 +920,31 @@ button:focus-visible {
 
   .subsol {
     font-size: 12px;
+  }
+
+  /* Pe ecran mare cartea nu mai e lipită sus */
+  .carte.lipita {
+    position: static;
+    box-shadow: none;
+  }
+
+  .carte {
+    padding: 18px 20px;
+  }
+
+  .carte-text {
+    font-size: 22px;
+  }
+
+  .butoane-start {
+    flex-direction: row;
+  }
+
+  .rezultat-cifre {
+    gap: 12px;
+  }
+
+  .cifra-valoare {
+    font-size: 36px;
   }
 }

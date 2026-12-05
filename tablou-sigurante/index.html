@@ -27,21 +27,92 @@
         <p class="subtitlu">Prinde greșeala de gândire din afirmație și declanșează siguranța potrivită.</p>
       </div>
 
-      <div class="caseta-contor" aria-live="polite">
-        <p class="eticheta-mono">Siguranțe sărite</p>
-        <p class="contor-numar nivel-0" id="contor-numar">0/7</p>
-        <p class="contor-stare" id="contor-stare">Toate siguranțele sunt pornite. Gândirea curge normal.</p>
+      <div class="antet-dreapta">
+        <div class="caseta-contor" aria-live="polite">
+          <p class="eticheta-mono">Siguranțe sărite</p>
+          <p class="contor-numar nivel-0" id="contor-numar">0/7</p>
+          <p class="contor-stare" id="contor-stare">Toate siguranțele sunt pornite. Gândirea curge normal.</p>
+        </div>
+        <div class="butoane-antet" id="butoane-antet" hidden>
+          <button type="button" class="buton-contur" id="buton-joc-nou">Joc nou</button>
+          <button type="button" class="buton-contur" id="buton-meniu">Meniu</button>
+        </div>
       </div>
     </header>
 
-    <main>
+    <!-- ECRANUL DE START -->
+    <section class="panou ecran-start" id="ecran-start" aria-labelledby="start-titlu">
+      <h2 class="titlu-sectiune" id="start-titlu">Cum se joacă</h2>
+      <ol class="pasi">
+        <li>Citești afirmația de pe carte.</li>
+        <li>Apeși siguranța care corespunde greșelii de gândire.</li>
+        <li>Dacă argumentul e corect, apeși „Argument curat” (Q0).</li>
+        <li>La unele cărți alegi două siguranțe sau una dintre variante.</li>
+      </ol>
+      <p class="start-info" id="start-info"></p>
+      <div class="butoane-start">
+        <button type="button" class="buton-galben" id="buton-start-joc">Joc nou</button>
+        <button type="button" class="buton-contur" id="buton-start-setari">Setări reguli</button>
+      </div>
+    </section>
+
+    <!-- ECRANUL DE SETĂRI (se construiește în Etapa 4) -->
+    <section class="panou" id="ecran-setari" aria-labelledby="setari-titlu" hidden>
+      <h2 class="titlu-sectiune" id="setari-titlu">Setări reguli</h2>
+      <p class="start-info">Ecranul de setări vine în Etapa 4. Până atunci, regulile stau la începutul fișierului game.js.</p>
+      <button type="button" class="buton-contur" id="buton-setari-inapoi">Înapoi</button>
+    </section>
+
+    <main id="zona-joc" hidden>
+      <!-- CARTEA cu afirmația -->
+      <section class="carte" id="carte" aria-live="polite">
+        <div class="carte-bara">
+          <span id="info-runda">Runda 1/10</span>
+          <span id="info-scor">Scor 0</span>
+          <span id="info-vieti">Vieți 3/3</span>
+        </div>
+        <div class="cronometru" id="cronometru">
+          <div class="cronometru-pista"><div class="cronometru-umplere" id="cronometru-umplere"></div></div>
+          <span class="cronometru-text" id="cronometru-text">20 s</span>
+        </div>
+        <p class="carte-tip" id="carte-tip"></p>
+        <p class="carte-text" id="carte-text"></p>
+        <p class="carte-instructiune" id="carte-instructiune"></p>
+        <p class="carte-mesaj" id="carte-mesaj" hidden></p>
+        <div class="variante" id="variante" hidden></div>
+        <button type="button" class="buton-inchis" id="buton-verifica" hidden>Verifică</button>
+
+        <div class="feedback" id="feedback" hidden>
+          <p class="feedback-titlu" id="feedback-titlu"></p>
+          <p class="feedback-explicatie" id="feedback-explicatie"></p>
+          <p class="feedback-raspuns" id="feedback-raspuns"></p>
+          <div id="feedback-sigurante"></div>
+          <button type="button" class="buton-inchis" id="buton-urmatoarea">Următoarea</button>
+        </div>
+      </section>
+
+      <!-- REZULTATUL de la final -->
+      <section class="panou rezultat" id="rezultat" aria-live="polite" hidden>
+        <h2 class="titlu-sectiune">Joc terminat</h2>
+        <p class="start-info" id="rezultat-motiv"></p>
+        <div class="rezultat-cifre">
+          <div class="cifra"><p class="cifra-valoare" id="rezultat-scor">0</p><p class="cifra-eticheta">Scor</p></div>
+          <div class="cifra"><p class="cifra-valoare" id="rezultat-procent">0%</p><p class="cifra-eticheta">Corecte</p></div>
+          <div class="cifra"><p class="cifra-valoare" id="rezultat-corecte">0/0</p><p class="cifra-eticheta">Răspunsuri</p></div>
+        </div>
+        <div class="butoane-start">
+          <button type="button" class="buton-galben" id="rezultat-joc-nou">Joc nou</button>
+          <button type="button" class="buton-contur" id="rezultat-meniu">Meniu</button>
+        </div>
+      </section>
+
       <!-- TABLOUL -->
-      <section class="tablou" aria-labelledby="tablou-eticheta">
+      <section class="tablou" id="tablou" aria-labelledby="tablou-eticheta">
         <p class="eticheta-mono tablou-eticheta" id="tablou-eticheta">Tablou TD-1 · 230 V · Logică</p>
 
         <div class="grila" id="grila">
           <!-- Q0: întrerupătorul general -->
-          <div class="q0">
+          <div class="q0" id="q0">
             <div class="q0-cap">
               <svg class="q0-fulger" viewBox="0 0 24 24" aria-hidden="true">
                 <path d="M13 2 4 14h6l-1 8 9-12h-6l1-8z"/>
@@ -77,6 +148,8 @@
     </footer>
   </div>
 
+  <!-- Ordinea contează: întâi datele (cărțile), apoi jocul -->
+  <script src="carti.js"></script>
   <script src="game.js"></script>
 </body>
 </html>
