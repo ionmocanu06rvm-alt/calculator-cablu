@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <!-- Spune telefonului: pagina are lățimea ecranului, fără zoom inițial -->
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Tabloul de siguranțe al minții</title>
+
+  <!-- Fonturile din Google Fonts (merg doar cu internet; altfel se folosesc fonturi asemănătoare) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@900&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Banda galben-negru de sus -->
+  <div class="banda-avertizare" aria-hidden="true"></div>
+
+  <div class="pagina">
+
+    <!-- ANTET -->
+    <header class="antet">
+      <div class="antet-stanga">
+        <p class="eticheta-mono galben">Idei / Iono · Gândire critică</p>
+        <h1 class="titlu">Tabloul de siguranțe al minții</h1>
+        <p class="subtitlu">Prinde greșeala de gândire din afirmație și declanșează siguranța potrivită.</p>
+      </div>
+
+      <div class="caseta-contor" aria-live="polite">
+        <p class="eticheta-mono">Siguranțe sărite</p>
+        <p class="contor-numar nivel-0" id="contor-numar">0/7</p>
+        <p class="contor-stare" id="contor-stare">Toate siguranțele sunt pornite. Gândirea curge normal.</p>
+      </div>
+    </header>
+
+    <main>
+      <!-- TABLOUL -->
+      <section class="tablou" aria-labelledby="tablou-eticheta">
+        <p class="eticheta-mono tablou-eticheta" id="tablou-eticheta">Tablou TD-1 · 230 V · Logică</p>
+
+        <div class="grila" id="grila">
+          <!-- Q0: întrerupătorul general -->
+          <div class="q0">
+            <div class="q0-cap">
+              <svg class="q0-fulger" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M13 2 4 14h6l-1 8 9-12h-6l1-8z"/>
+              </svg>
+              <span class="eticheta-mono">Q0 · General</span>
+            </div>
+            <h2 class="q0-titlu">Testul falsificării</h2>
+            <p class="q0-text">Ce dovadă ar arăta că ideea e greșită? Dacă nu există niciuna, ideea nu poate fi testată.</p>
+            <button type="button" class="buton-negru" id="buton-reset">Resetează tabloul</button>
+          </div>
+
+          <!-- Siguranțele C1–C7 sunt create automat de game.js -->
+        </div>
+      </section>
+
+      <!-- VERDICTUL -->
+      <section class="verdict" aria-labelledby="verdict-titlu">
+        <h2 class="verdict-titlu" id="verdict-titlu">Verdictul: o singură etichetă</h2>
+        <ol class="bara-verdict">
+          <li class="seg seg-dovedit">Dovedit</li>
+          <li class="seg seg-probabil">Probabil</li>
+          <li class="seg seg-neclar">Neclar</li>
+          <li class="seg seg-improbabil">Improbabil</li>
+          <li class="seg seg-fals">Fals</li>
+        </ol>
+      </section>
+    </main>
+
+    <!-- SUBSOL -->
+    <footer class="subsol">
+      <span>Critici ideea, nu omul</span>
+      <span>Electrician de idei · Ionuț</span>
+    </footer>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>

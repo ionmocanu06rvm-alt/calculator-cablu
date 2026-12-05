@@ -1,0 +1,521 @@
+/* =========================================================
+   TABLOUL DE SIGURANȚE AL MINȚII — stiluri
+   Scris „mobile-first”: regulile de bază sunt pentru telefon,
+   iar la final, în @media (min-width: 700px), vin cele pentru ecrane mari.
+   ========================================================= */
+
+/* ---------- Culorile și fonturile, într-un singur loc ---------- */
+:root {
+  --fundal: #16181b;
+  --text: #ECE8DF;
+  --text-gri: #a9a59c;
+  --galben: #F2C200;
+  --panou: #1d2024;
+  --panou-margine: #2e3238;
+  --crem: #ECE8DF;
+  --text-inchis: #16181b;
+  --verde-contor: #4ade80;
+  --portocaliu-contor: #fb923c;
+  --verde-pornit: #1f7a4a;
+  --rosu-sarit: #c2410c;
+  --slot: #b9b4a9;
+  --slot-umbra: #9c978c;
+
+  --font-titlu: "Archivo", "Arial Black", Impact, sans-serif;
+  --font-mono: "IBM Plex Mono", Consolas, "Courier New", monospace;
+
+  --latime-maxima: 1080px;
+  --durata-maneta: 160ms;
+}
+
+/* ---------- Bază ---------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  /* Oprește zoom-ul la dublu-tap pe telefon */
+  touch-action: manipulation;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--fundal);
+  color: var(--text);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+p,
+h1,
+h2,
+ol {
+  margin: 0;
+}
+
+button {
+  font: inherit;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Contur vizibil când navighezi cu tastatura */
+button:focus-visible {
+  outline: 3px solid var(--galben);
+  outline-offset: 3px;
+}
+
+/* ---------- Banda de avertizare ---------- */
+.banda-avertizare {
+  height: 18px;
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--galben) 0 14px,
+    #111 14px 28px
+  );
+}
+
+/* ---------- Pagina ---------- */
+.pagina {
+  max-width: var(--latime-maxima);
+  margin: 0 auto;
+  padding: 20px 16px 28px;
+}
+
+/* ---------- Etichete mono ---------- */
+.eticheta-mono {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+.galben {
+  color: var(--galben);
+}
+
+/* ---------- Antet (telefon: o coloană) ---------- */
+.antet {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.titlu {
+  font-family: var(--font-titlu);
+  font-weight: 900;
+  text-transform: uppercase;
+  font-size: 40px;
+  line-height: 0.95;
+  letter-spacing: -0.01em;
+  margin: 8px 0 10px;
+}
+
+.subtitlu {
+  color: var(--text-gri);
+  font-size: 15px;
+  max-width: 560px;
+}
+
+.caseta-contor {
+  border: 2px solid var(--panou-margine);
+  border-radius: 12px;
+  background: var(--panou);
+  padding: 10px 14px;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  column-gap: 14px;
+}
+
+.caseta-contor .eticheta-mono {
+  grid-column: 1 / -1;
+  color: var(--text-gri);
+}
+
+.contor-numar {
+  font-family: var(--font-titlu);
+  font-weight: 900;
+  font-size: 40px;
+  line-height: 1;
+}
+
+.contor-stare {
+  color: var(--text-gri);
+  font-size: 13px;
+}
+
+/* Culoarea numărului după câte siguranțe au sărit */
+.nivel-0 { color: var(--verde-contor); }
+.nivel-1 { color: var(--galben); }
+.nivel-3 { color: var(--portocaliu-contor); }
+
+/* ---------- Tabloul ---------- */
+.tablou {
+  background: var(--panou);
+  border: 2px solid var(--panou-margine);
+  border-radius: 14px;
+  padding: 14px;
+}
+
+.tablou-eticheta {
+  color: var(--text-gri);
+  margin-bottom: 12px;
+}
+
+.grila {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+
+/* ---------- Q0 (telefon: bară îngustă peste toată lățimea) ---------- */
+.q0 {
+  grid-column: 1 / -1;
+  background: var(--galben);
+  color: var(--text-inchis);
+  border-radius: 8px;
+  padding: 8px 8px 8px 12px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.q0-cap {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.q0-cap .eticheta-mono {
+  display: none; /* pe telefon ascundem eticheta, ca bara să rămână îngustă */
+}
+
+.q0-fulger {
+  width: 22px;
+  height: 22px;
+  fill: var(--text-inchis);
+  flex-shrink: 0;
+}
+
+.q0-titlu {
+  font-family: var(--font-titlu);
+  font-weight: 900;
+  text-transform: uppercase;
+  font-size: 15px;
+  line-height: 1.1;
+  flex: 1;
+}
+
+.q0-text {
+  display: none; /* pe telefon textul lung e ascuns */
+}
+
+.buton-negru {
+  min-height: 44px;
+  padding: 0 14px;
+  border: none;
+  border-radius: 6px;
+  background: #111;
+  color: var(--galben);
+  font-family: var(--font-mono);
+  font-weight: 600;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+}
+
+/* ---------- O siguranță ---------- */
+.siguranta {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+  min-height: 44px;
+  padding: 10px;
+  background: var(--crem);
+  color: var(--text-inchis);
+  border: 3px solid transparent;
+  border-radius: 8px;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* În interiorul unui <button> avem voie doar cu <span>, deci le facem blocuri */
+.siguranta span {
+  display: block;
+}
+
+.sig-cap {
+  display: flex !important;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+}
+
+.sig-cod {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+}
+
+.sig-stare {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: #fff;
+  background: var(--verde-pornit);
+  border-radius: 4px;
+  padding: 2px 6px;
+}
+
+/* Slotul gri și maneta */
+.sig-slot {
+  position: relative;
+  width: 34px;
+  height: 58px;
+  margin: 2px auto;
+  background: var(--slot);
+  border-radius: 6px;
+  box-shadow: inset 0 2px 4px var(--slot-umbra);
+}
+
+.sig-maneta {
+  position: absolute;
+  left: 4px;
+  right: 4px;
+  top: 4px;
+  height: 24px;
+  border-radius: 4px;
+  background: var(--verde-pornit);
+  transition: transform var(--durata-maneta) ease, background-color var(--durata-maneta) ease;
+}
+
+.sig-nume {
+  font-weight: 700;
+  font-size: 14px;
+  line-height: 1.25;
+}
+
+/* Fraza și reparația: pe telefon sunt ascunse (varianta compactă) */
+.sig-detalii {
+  display: none !important;
+}
+
+.eticheta-mica {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: #5d5a54;
+}
+
+.sig-fraza {
+  font-style: italic;
+  font-size: 13px;
+  margin: 2px 0 10px;
+}
+
+.sig-linie {
+  height: 1px;
+  background: #c9c4b8;
+  margin-bottom: 10px;
+}
+
+.sig-reparatie {
+  font-size: 13px;
+  margin-top: 2px;
+}
+
+/* Starea SĂRIT */
+.siguranta.sarit {
+  border-color: var(--rosu-sarit);
+}
+
+.siguranta.sarit .sig-stare {
+  background: var(--rosu-sarit);
+}
+
+.siguranta.sarit .sig-maneta {
+  background: var(--rosu-sarit);
+  transform: translateY(26px); /* maneta coboară */
+}
+
+/* ---------- Verdictul ---------- */
+.verdict {
+  margin-top: 24px;
+}
+
+.verdict-titlu {
+  font-family: var(--font-titlu);
+  font-weight: 900;
+  text-transform: uppercase;
+  font-size: 20px;
+  margin-bottom: 10px;
+}
+
+.bara-verdict {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.seg {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 4px 2px;
+  font-family: var(--font-mono);
+  font-weight: 600;
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+
+.seg-dovedit    { background: #2563eb; color: #fff; }
+.seg-probabil   { background: #93c5fd; color: var(--text-inchis); }
+.seg-neclar     { background: #e5e7eb; color: var(--text-inchis); }
+.seg-improbabil { background: #fdba74; color: var(--text-inchis); }
+.seg-fals       { background: #c2410c; color: #fff; }
+
+/* ---------- Subsol ---------- */
+.subsol {
+  margin-top: 28px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--text-gri);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+/* =========================================================
+   ECRANE MARI (700px și peste): laptop, tabletă
+   ========================================================= */
+@media (min-width: 700px) {
+  .pagina {
+    padding: 32px 24px 36px;
+  }
+
+  .antet {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 24px;
+    margin-bottom: 28px;
+  }
+
+  .titlu {
+    font-size: clamp(48px, 6.7vw, 72px);
+  }
+
+  .subtitlu {
+    font-size: 16px;
+  }
+
+  .caseta-contor {
+    display: block;
+    flex-shrink: 0;
+    width: 220px;
+    padding: 14px 16px;
+    text-align: right;
+  }
+
+  .contor-numar {
+    font-size: 64px;
+    margin: 6px 0 6px;
+  }
+
+  .tablou {
+    padding: 18px;
+  }
+
+  .grila {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+  }
+
+  /* Q0 redevine o celulă a grilei */
+  .q0 {
+    grid-column: auto;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 14px;
+  }
+
+  .q0-cap .eticheta-mono {
+    display: inline;
+  }
+
+  .q0-fulger {
+    width: 30px;
+    height: 30px;
+  }
+
+  .q0-titlu {
+    font-size: 22px;
+    flex: 0;
+  }
+
+  .q0-text {
+    display: block;
+    font-size: 13px;
+    flex: 1;
+  }
+
+  .buton-negru {
+    width: 100%;
+  }
+
+  .siguranta {
+    padding: 12px;
+  }
+
+  /* Pe ecran mare arătăm fraza și reparația */
+  .sig-detalii {
+    display: block !important;
+  }
+
+  .sig-slot {
+    width: 38px;
+    height: 64px;
+    margin: 4px auto 6px;
+  }
+
+  .siguranta.sarit .sig-maneta {
+    transform: translateY(32px);
+  }
+
+  .verdict-titlu {
+    font-size: 26px;
+  }
+
+  .seg {
+    font-size: 13px;
+    letter-spacing: 0.1em;
+    min-height: 52px;
+  }
+
+  .subsol {
+    font-size: 12px;
+  }
+}
