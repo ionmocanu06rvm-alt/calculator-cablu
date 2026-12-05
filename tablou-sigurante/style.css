@@ -801,6 +801,135 @@ button:disabled {
   color: var(--text-gri);
 }
 
+/* =========================================================
+   SETĂRI (Etapa 4)
+   ========================================================= */
+.setari-eticheta {
+  color: var(--text-gri);
+  margin-bottom: 8px;
+}
+
+.butoane-nivel {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+.butoane-nivel .buton-contur {
+  flex: 1;
+}
+
+.formular-setari fieldset {
+  margin: 0 0 16px;
+  padding: 12px;
+  border: 2px solid var(--panou-margine);
+  border-radius: 10px;
+}
+
+.formular-setari legend {
+  padding: 0 6px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--galben);
+}
+
+.campuri {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+
+.camp {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 14px;
+}
+
+.camp-titlu {
+  font-size: 14px;
+  color: var(--text);
+}
+
+/* 16px pe câmpuri: altfel iPhone-ul face zoom când apeși pe ele */
+.camp input[type="number"],
+.camp input[type="text"] {
+  min-height: 44px;
+  padding: 0 12px;
+  background: var(--fundal);
+  color: var(--text);
+  border: 2px solid var(--panou-margine);
+  border-radius: 8px;
+  font-family: var(--font-mono);
+  font-size: 16px;
+}
+
+.camp input:focus-visible {
+  outline: 3px solid var(--galben);
+  outline-offset: 1px;
+}
+
+.camp-ajutor {
+  font-size: 12px;
+  color: var(--text-gri);
+}
+
+/* Bifele: rând întreg apăsabil, minimum 44px înălțime */
+.bifa {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.bifa input {
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  accent-color: var(--galben);
+}
+
+.grup-bife {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0 12px;
+}
+
+.grup-praguri {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+
+.setari-mesaj {
+  margin: 4px 0 14px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: #24331f;
+  border: 2px solid #3f6b35;
+  font-size: 14px;
+}
+
+.setari-mesaj.eroare {
+  background: #3a2216;
+  border-color: var(--rosu-sarit);
+}
+
+.butoane-setari {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.butoane-setari .buton-galben {
+  grid-column: 1 / -1;
+}
+
 /* Cine preferă mai puțină mișcare nu vede animații */
 @media (prefers-reduced-motion: reduce) {
   .sig-maneta { transition: none; }
@@ -946,5 +1075,18 @@ button:disabled {
 
   .cifra-valoare {
     font-size: 36px;
+  }
+
+  .campuri,
+  .grup-bife {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .grup-praguri {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  .butoane-setari {
+    grid-template-columns: repeat(3, 1fr);
   }
 }

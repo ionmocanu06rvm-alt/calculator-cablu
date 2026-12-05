@@ -56,11 +56,32 @@
       </div>
     </section>
 
-    <!-- ECRANUL DE SETĂRI (se construiește în Etapa 4) -->
+    <!-- ECRANUL DE SETĂRI -->
     <section class="panou" id="ecran-setari" aria-labelledby="setari-titlu" hidden>
       <h2 class="titlu-sectiune" id="setari-titlu">Setări reguli</h2>
-      <p class="start-info">Ecranul de setări vine în Etapa 4. Până atunci, regulile stau la începutul fișierului game.js.</p>
-      <button type="button" class="buton-contur" id="buton-setari-inapoi">Înapoi</button>
+      <p class="start-info">Schimbă regulile, apoi apasă „Salvează”. Setările rămân și după ce închizi pagina.</p>
+
+      <p class="eticheta-mono setari-eticheta">Dificultate rapidă</p>
+      <div class="butoane-nivel">
+        <button type="button" class="buton-contur" data-nivel="usor">Ușor</button>
+        <button type="button" class="buton-contur" data-nivel="normal">Normal</button>
+        <button type="button" class="buton-contur" data-nivel="greu">Greu</button>
+      </div>
+
+      <!-- Câmpurile sunt create de game.js, după lista CAMPURI_SETARI din reguli.js -->
+      <form id="formular-setari" class="formular-setari" novalidate></form>
+
+      <p class="setari-mesaj" id="setari-mesaj" role="status" hidden></p>
+
+      <div class="butoane-setari">
+        <button type="button" class="buton-galben" id="buton-salveaza">Salvează</button>
+        <button type="button" class="buton-contur" id="buton-implicite">Revino la implicite</button>
+        <button type="button" class="buton-contur" id="buton-exporta">Exportă JSON</button>
+        <button type="button" class="buton-contur" id="buton-importa">Importă JSON</button>
+        <button type="button" class="buton-contur" id="buton-uita">Uită cărțile văzute</button>
+        <button type="button" class="buton-contur" id="buton-setari-inapoi">Înapoi</button>
+      </div>
+      <input type="file" id="fisier-import" accept=".json,application/json" hidden>
     </section>
 
     <main id="zona-joc" hidden>
@@ -148,7 +169,8 @@
     </footer>
   </div>
 
-  <!-- Ordinea contează: întâi datele (cărțile), apoi jocul -->
+  <!-- Ordinea contează: întâi regulile și cărțile, apoi jocul -->
+  <script src="reguli.js"></script>
   <script src="carti.js"></script>
   <script src="game.js"></script>
 </body>

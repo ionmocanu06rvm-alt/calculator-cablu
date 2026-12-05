@@ -1,24 +1,15 @@
 // =========================================================
 // TABLOUL DE SIGURANȚE AL MINȚII — codul jocului
-// Etapa 3: jocul cu cărți, puncte, vieți și timp.
+// Regulile vin din reguli.js (REGULI_IMPLICITE), plus ce ai salvat în Setări.
+// Cărțile vin din carti.js (CARTI).
 // =========================================================
 
-// ---------- REGULI (provizoriu) ----------
-// În Etapa 4 le mutăm în reguli.js și le poți schimba din ecranul de setări.
-const REGULI = {
-  numarRunde: 10,
-  vieti: 3,                          // 0 = nelimitate
-  timpPeRundaSecunde: 20,            // 0 = fără limită de timp
-  puncteCorect: 10,
-  puncteGresit: -5,
-  bonusViteza: true,
-  bonusVitezaMaxim: 5,               // bonusul întreg, dacă răspunzi imediat
-  procentDublaPartiala: 50,          // cât primești la „dublă” cu o singură greșeală găsită
-  siguranteActive: [1, 2, 3, 4, 5, 6, 7],
-  ordineAleatoare: true,
-  arataReparatia: true,              // false = mod greu
-  doarVerificate: false              // true = doar cărțile cu „verificat: true”
-};
+// Numele „sertarelor” din localStorage (memoria browserului)
+const CHEIE_REGULI = "tablouSigurante.reguli";
+const CHEIE_VAZUTE = "tablouSigurante.cartiVazute";
+
+// Regulile folosite acum în joc (se încarcă la pornire, mai jos)
+let REGULI = null;
 
 // ---------- DATE: cele 7 siguranțe ----------
 // Fiecare siguranță = o greșeală de gândire.
@@ -108,7 +99,8 @@ const TIPURI = {
 const CURENT_NOMINAL = "16A";          // scris pe fiecare siguranță, doar decor
 const PAS_CRONOMETRU_MS = 100;         // cât de des se actualizează cronometrul
 const PRAG_TIMP_URGENT = 0.25;         // sub această parte din timp, bara devine roșie
-const CHEIE_VAZUTE = "tablouSigurante.cartiVazute"; // numele „sertarului” din localStorage
+const NUME_FISIER_EXPORT = "reguli-tablou-sigurante.json";
+const PAUZA_ELIBERARE_MS = 1000;       // după cât timp eliberăm memoria fișierului exportat
 
 // De la câte siguranțe sărite se schimbă culoarea și fraza contorului
 const NIVELURI_CONTOR = [
@@ -218,9 +210,13 @@ function arataEcran(nume) {
 function pregatesteStart() {
   const numar = cartiActive().length;
   el("buton-start-joc").disabled = numar === 0;
-  el("start-info").textContent = numar === 0
+  let text = numar === 0
     ? "Nu există nicio carte activă. Verifică regulile (siguranțe active, doar verificate)."
     : "Cărți active: " + numar + ". Runde pe joc: " + Math.min(REGULI.numarRunde, numar) + ".";
+  if (Object.keys(citesteReguliSalvate()).length > 0) {
+    text += " Folosești setări salvate (vezi „Setări reguli”).";
+  }
+  el("start-info").textContent = text;
 }
 
 // =========================================================
@@ -732,16 +728,391 @@ function actualizeazaContorul() {
 }
 
 // =========================================================
+// REGULILE: încărcare, verificare, salvare
+// =========================================================
+
+// Copie independentă a unui obiect (ca să nu stricăm originalul)
+function copie(obiect) {
+  return JSON.parse(JSON.stringify(obiect));
+}
+
+function limiteaza(numar, min, max) {
+  return Math.min(max, Math.max(min, numar));
+}
+
+function citesteReguliSalvate() {
+  try {
+    const salvate = JSON.parse(localStorage.getItem(CHEIE_REGULI));
+    return salvate && typeof salvate === "object" ? salvate : {};
+  } catch (eroare) {
+    return {};
+  }
+}
+
+// Verifică și corectează un set de reguli (din formular, din fișier sau din memorie).
+// Întoarce { reguli, probleme }; „probleme” e o listă de texte pentru utilizator.
+function verificaReguli(propuse) {
+  const reguli = copie(REGULI_IMPLICITE);
+  const probleme = [];
+
+  CAMPURI_SETARI.forEach(function (camp) {
+    const cheie = camp.cheie;
+    if (!(cheie in propuse)) return;
+    const valoare = propuse[cheie];
+    const implicit = REGULI_IMPLICITE[cheie];
+
+    if (camp.tip === "numar") {
+      const numar = Math.round(Number(valoare));
+      if (valoare === "" || !Number.isFinite(numar)) {
+        probleme.push(camp.eticheta + ": nu e un număr, am pus " + implicit + ".");
+        return;
+      }
+      reguli[cheie] = limiteaza(numar, camp.min, camp.max);
+      if (reguli[cheie] !== numar) {
+        probleme.push(camp.eticheta + ": trebuie între " + camp.min + " și " + camp.max + ", am pus " + reguli[cheie] + ".");
+      }
+    } else if (camp.tip === "bifa") {
+      reguli[cheie] = typeof valoare === "boolean" ? valoare : implicit;
+    } else if (camp.tip === "sigurante") {
+      const lista = Array.isArray(valoare) ? valoare.map(Number) : [];
+      const bune = SIGURANTE.map(function (s) { return s.id; }).filter(function (id) {
+        return lista.includes(id);
+      });
+      if (bune.length === 0) {
+        probleme.push("Trebuie să rămână activă cel puțin o siguranță.");
+        return;
+      }
+      reguli[cheie] = bune;
+    } else if (camp.tip === "listaNumere") {
+      const lista = (Array.isArray(valoare) ? valoare : String(valoare).split(","))
+        .map(function (x) { return Math.round(Number(String(x).trim())); })
+        .filter(function (x) { return Number.isFinite(x) && x >= camp.min && x <= camp.max; });
+      const unice = Array.from(new Set(lista)).sort(function (a, b) { return a - b; });
+      if (unice.length === 0) {
+        probleme.push(camp.eticheta + ": scrie numere despărțite prin virgulă, ex. 1, 3, 7.");
+        return;
+      }
+      reguli[cheie] = unice;
+    } else if (camp.tip === "praguri") {
+      const praguri = copie(implicit);
+      Object.keys(implicit).forEach(function (nume) {
+        const numar = Math.round(Number(valoare && valoare[nume]));
+        if (Number.isFinite(numar)) praguri[nume] = limiteaza(numar, camp.min, camp.max);
+      });
+      const valori = Object.keys(implicit).map(function (nume) { return praguri[nume]; });
+      const descrescator = valori.every(function (v, i) { return i === 0 || v < valori[i - 1]; });
+      if (!descrescator) {
+        probleme.push("Pragurile verdictului trebuie să scadă: Dovedit > Probabil > Neclar > Improbabil.");
+        return;
+      }
+      reguli[cheie] = praguri;
+    }
+  });
+
+  return { reguli: reguli, probleme: probleme };
+}
+
+// La pornire: regulile din reguli.js + ce ai salvat în Setări
+function incarcaReguli() {
+  REGULI = verificaReguli(citesteReguliSalvate()).reguli;
+}
+
+// Salvăm doar regulile diferite de cele din reguli.js.
+// Așa, dacă schimbi altă regulă în reguli.js, schimbarea se vede.
+function salveazaReguli(reguli) {
+  const diferite = {};
+  Object.keys(REGULI_IMPLICITE).forEach(function (cheie) {
+    if (JSON.stringify(reguli[cheie]) !== JSON.stringify(REGULI_IMPLICITE[cheie])) {
+      diferite[cheie] = reguli[cheie];
+    }
+  });
+  try {
+    if (Object.keys(diferite).length === 0) {
+      localStorage.removeItem(CHEIE_REGULI);
+    } else {
+      localStorage.setItem(CHEIE_REGULI, JSON.stringify(diferite));
+    }
+    return true;
+  } catch (eroare) {
+    return false;
+  }
+}
+
+// =========================================================
+// ECRANUL DE SETĂRI
+// =========================================================
+
+// Construiește câmpurile formularului după CAMPURI_SETARI (din reguli.js)
+function construiesteFormular() {
+  const formular = el("formular-setari");
+  formular.innerHTML = "";
+  const grupuri = {};
+
+  CAMPURI_SETARI.forEach(function (camp) {
+    if (!grupuri[camp.grup]) {
+      const fieldset = document.createElement("fieldset");
+      const legend = document.createElement("legend");
+      legend.textContent = camp.grup;
+      const campuri = document.createElement("div");
+      campuri.className = "campuri";
+      fieldset.append(legend, campuri);
+      formular.appendChild(fieldset);
+      grupuri[camp.grup] = campuri;
+    }
+    grupuri[camp.grup].appendChild(creeazaCamp(camp));
+  });
+}
+
+function creeazaCamp(camp) {
+  const id = "regula-" + camp.cheie;
+  const cutie = document.createElement("div");
+  cutie.className = "camp";
+
+  if (camp.tip === "numar" || camp.tip === "listaNumere") {
+    const eticheta = document.createElement("label");
+    eticheta.className = "camp-titlu";
+    eticheta.htmlFor = id;
+    eticheta.textContent = camp.eticheta;
+    const input = document.createElement("input");
+    input.id = id;
+    if (camp.tip === "numar") {
+      input.type = "number";
+      input.inputMode = "numeric";
+      input.min = camp.min;
+      input.max = camp.max;
+      input.step = 1;
+    } else {
+      input.type = "text";
+      input.inputMode = "numeric";
+      input.placeholder = "ex. 1, 3, 7";
+    }
+    const ajutor = document.createElement("span");
+    ajutor.className = "camp-ajutor";
+    ajutor.textContent = camp.tip === "numar"
+      ? "Între " + camp.min + " și " + camp.max
+      : "Numere despărțite prin virgulă";
+    cutie.append(eticheta, input, ajutor);
+  } else if (camp.tip === "bifa") {
+    cutie.appendChild(creeazaBifa(id, camp.eticheta));
+  } else if (camp.tip === "sigurante") {
+    const titlu = document.createElement("span");
+    titlu.className = "camp-titlu";
+    titlu.textContent = camp.eticheta;
+    const grup = document.createElement("div");
+    grup.className = "grup-bife";
+    SIGURANTE.forEach(function (sig) {
+      grup.appendChild(creeazaBifa(id + "-" + sig.id, "C" + sig.id + " · " + sig.nume));
+    });
+    cutie.append(titlu, grup);
+  } else if (camp.tip === "praguri") {
+    const titlu = document.createElement("span");
+    titlu.className = "camp-titlu";
+    titlu.textContent = camp.eticheta;
+    const grup = document.createElement("div");
+    grup.className = "grup-praguri";
+    Object.keys(REGULI_IMPLICITE[camp.cheie]).forEach(function (nume) {
+      const bucata = document.createElement("div");
+      bucata.className = "camp";
+      const eticheta = document.createElement("label");
+      eticheta.htmlFor = id + "-" + nume;
+      eticheta.className = "camp-ajutor";
+      eticheta.textContent = nume + " de la";
+      const input = document.createElement("input");
+      input.type = "number";
+      input.inputMode = "numeric";
+      input.id = id + "-" + nume;
+      input.min = camp.min;
+      input.max = camp.max;
+      bucata.append(eticheta, input);
+      grup.appendChild(bucata);
+    });
+    const ajutor = document.createElement("span");
+    ajutor.className = "camp-ajutor";
+    ajutor.textContent = "Sub ultimul prag, verdictul e „Fals”.";
+    cutie.append(titlu, grup, ajutor);
+  }
+  return cutie;
+}
+
+function creeazaBifa(id, text) {
+  const eticheta = document.createElement("label");
+  eticheta.className = "bifa";
+  const input = document.createElement("input");
+  input.type = "checkbox";
+  input.id = id;
+  const span = document.createElement("span");
+  span.textContent = text;
+  eticheta.append(input, span);
+  return eticheta;
+}
+
+// Pune valorile unor reguli în câmpuri
+function completeazaFormular(reguli) {
+  CAMPURI_SETARI.forEach(function (camp) {
+    const id = "regula-" + camp.cheie;
+    const valoare = reguli[camp.cheie];
+    if (camp.tip === "numar") {
+      el(id).value = valoare;
+    } else if (camp.tip === "listaNumere") {
+      el(id).value = valoare.join(", ");
+    } else if (camp.tip === "bifa") {
+      el(id).checked = valoare;
+    } else if (camp.tip === "sigurante") {
+      SIGURANTE.forEach(function (sig) {
+        el(id + "-" + sig.id).checked = valoare.includes(sig.id);
+      });
+    } else if (camp.tip === "praguri") {
+      Object.keys(valoare).forEach(function (nume) {
+        el(id + "-" + nume).value = valoare[nume];
+      });
+    }
+  });
+}
+
+// Citește ce e scris acum în câmpuri
+function citesteFormular() {
+  const reguli = {};
+  CAMPURI_SETARI.forEach(function (camp) {
+    const id = "regula-" + camp.cheie;
+    if (camp.tip === "numar" || camp.tip === "listaNumere") {
+      reguli[camp.cheie] = el(id).value;
+    } else if (camp.tip === "bifa") {
+      reguli[camp.cheie] = el(id).checked;
+    } else if (camp.tip === "sigurante") {
+      reguli[camp.cheie] = SIGURANTE
+        .filter(function (sig) { return el(id + "-" + sig.id).checked; })
+        .map(function (sig) { return sig.id; });
+    } else if (camp.tip === "praguri") {
+      reguli[camp.cheie] = {};
+      Object.keys(REGULI_IMPLICITE[camp.cheie]).forEach(function (nume) {
+        reguli[camp.cheie][nume] = el(id + "-" + nume).value;
+      });
+    }
+  });
+  return reguli;
+}
+
+function arataMesajSetari(text, esteEroare) {
+  const mesaj = el("setari-mesaj");
+  mesaj.textContent = text;
+  mesaj.classList.toggle("eroare", Boolean(esteEroare));
+  mesaj.hidden = false;
+}
+
+function deschideSetari() {
+  completeazaFormular(REGULI);
+  el("setari-mesaj").hidden = true;
+  arataEcran("setari");
+}
+
+function aplicaNivel(nume) {
+  const formular = verificaReguli(citesteFormular()).reguli;
+  completeazaFormular(Object.assign(formular, NIVELURI_DIFICULTATE[nume]));
+  const titluri = { usor: "Ușor", normal: "Normal", greu: "Greu" };
+  arataMesajSetari("Am completat regulile pentru nivelul " + titluri[nume] + ". Apasă „Salvează” ca să le folosești.");
+}
+
+function salveazaSetari() {
+  const rezultat = verificaReguli(citesteFormular());
+  if (rezultat.probleme.length > 0) {
+    completeazaFormular(rezultat.reguli);
+    arataMesajSetari("Nu am salvat. Verifică: " + rezultat.probleme.join(" "), true);
+    return;
+  }
+  REGULI = rezultat.reguli;
+  if (salveazaReguli(REGULI)) {
+    arataMesajSetari("Salvat! Regulile noi se aplică de la următorul joc.");
+  } else {
+    arataMesajSetari("Regulile se aplică acum, dar browserul nu permite salvarea lor pentru data viitoare.", true);
+  }
+}
+
+function revinoLaImplicite() {
+  try {
+    localStorage.removeItem(CHEIE_REGULI);
+  } catch (eroare) {
+    // nimic de făcut
+  }
+  REGULI = copie(REGULI_IMPLICITE);
+  completeazaFormular(REGULI);
+  arataMesajSetari("Am revenit la regulile din reguli.js.");
+}
+
+// Descarcă regulile într-un fișier .json
+function exportaReguli() {
+  const rezultat = verificaReguli(citesteFormular());
+  const text = JSON.stringify(rezultat.reguli, null, 2);
+  const legatura = document.createElement("a");
+  legatura.href = URL.createObjectURL(new Blob([text], { type: "application/json" }));
+  legatura.download = NUME_FISIER_EXPORT;
+  document.body.appendChild(legatura);
+  legatura.click();
+  legatura.remove();
+  // Eliberăm memoria puțin mai târziu, după ce a pornit descărcarea
+  setTimeout(function () { URL.revokeObjectURL(legatura.href); }, PAUZA_ELIBERARE_MS);
+  arataMesajSetari("Am descărcat fișierul " + NUME_FISIER_EXPORT + ".");
+}
+
+// Citește un fișier .json ales de tine și pune regulile în formular
+function importaReguli(fisier) {
+  const cititor = new FileReader();
+  cititor.onload = function () {
+    let date;
+    try {
+      date = JSON.parse(cititor.result);
+    } catch (eroare) {
+      arataMesajSetari("Fișierul nu e un JSON valid.", true);
+      return;
+    }
+    if (!date || typeof date !== "object" || Array.isArray(date)) {
+      arataMesajSetari("Fișierul nu conține reguli.", true);
+      return;
+    }
+    const rezultat = verificaReguli(date);
+    completeazaFormular(rezultat.reguli);
+    let text = "Am încărcat regulile din fișier. Apasă „Salvează” ca să le folosești.";
+    if (rezultat.probleme.length > 0) {
+      text += " Am corectat: " + rezultat.probleme.join(" ");
+    }
+    arataMesajSetari(text, rezultat.probleme.length > 0);
+  };
+  cititor.readAsText(fisier);
+}
+
+function uitaCartileVazute() {
+  salveazaVazute([]);
+  arataMesajSetari("Gata, jocul a uitat ce cărți ai văzut. O iei de la capăt.");
+}
+
+// =========================================================
 // PORNIRE
 // =========================================================
+incarcaReguli();
+construiesteFormular();
 deseneazaTabloul();
 
 el("buton-reset").addEventListener("click", apasaQ0);
 el("buton-verifica").addEventListener("click", verificaDubla);
 el("buton-urmatoarea").addEventListener("click", urmatoarea);
 el("buton-start-joc").addEventListener("click", jocNou);
-el("buton-start-setari").addEventListener("click", function () { arataEcran("setari"); });
+el("buton-start-setari").addEventListener("click", deschideSetari);
 el("buton-setari-inapoi").addEventListener("click", function () { arataEcran("start"); });
+el("buton-salveaza").addEventListener("click", salveazaSetari);
+el("buton-implicite").addEventListener("click", revinoLaImplicite);
+el("buton-exporta").addEventListener("click", exportaReguli);
+el("buton-importa").addEventListener("click", function () { el("fisier-import").click(); });
+el("buton-uita").addEventListener("click", uitaCartileVazute);
+el("fisier-import").addEventListener("change", function () {
+  if (this.files.length > 0) importaReguli(this.files[0]);
+  this.value = ""; // ca să poți importa din nou același fișier
+});
+document.querySelectorAll("[data-nivel]").forEach(function (buton) {
+  buton.addEventListener("click", function () { aplicaNivel(buton.dataset.nivel); });
+});
+el("formular-setari").addEventListener("submit", function (e) {
+  e.preventDefault(); // Enter într-un câmp nu reîncarcă pagina
+  salveazaSetari();
+});
 el("buton-joc-nou").addEventListener("click", jocNou);
 el("buton-meniu").addEventListener("click", function () { arataEcran("start"); });
 el("rezultat-joc-nou").addEventListener("click", jocNou);
