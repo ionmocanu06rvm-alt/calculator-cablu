@@ -49,6 +49,14 @@
         <li>Dacă argumentul e corect, apeși „Argument curat” (Q0).</li>
         <li>La unele cărți alegi două siguranțe sau una dintre variante.</li>
       </ol>
+      <div class="caseta-zilnic">
+        <p class="eticheta-mono galben">Provocarea zilei</p>
+        <p class="zilnic-serie" id="zilnic-serie">Serie: 0 zile</p>
+        <p class="start-info" id="zilnic-info"></p>
+        <button type="button" class="buton-galben" id="buton-start-zilnic">Provocarea zilei</button>
+      </div>
+
+      <p class="eticheta-mono setari-eticheta">Joc liber</p>
       <p class="start-info" id="start-info"></p>
       <div class="butoane-start">
         <button type="button" class="buton-galben" id="buton-start-joc">Joc nou</button>
@@ -114,8 +122,9 @@
 
       <!-- REZULTATUL de la final -->
       <section class="panou rezultat" id="rezultat" aria-live="polite" hidden>
-        <h2 class="titlu-sectiune">Joc terminat</h2>
+        <h2 class="titlu-sectiune" id="rezultat-titlu">Joc terminat</h2>
         <p class="start-info" id="rezultat-motiv"></p>
+        <p class="rezultat-verdict" id="rezultat-verdict"></p>
         <div class="rezultat-cifre">
           <div class="cifra"><p class="cifra-valoare" id="rezultat-scor">0</p><p class="cifra-eticheta">Scor</p></div>
           <div class="cifra"><p class="cifra-valoare" id="rezultat-procent">0%</p><p class="cifra-eticheta">Corecte</p></div>
@@ -152,13 +161,14 @@
       <!-- VERDICTUL -->
       <section class="verdict" aria-labelledby="verdict-titlu">
         <h2 class="verdict-titlu" id="verdict-titlu">Verdictul: o singură etichetă</h2>
-        <ol class="bara-verdict">
-          <li class="seg seg-dovedit">Dovedit</li>
-          <li class="seg seg-probabil">Probabil</li>
-          <li class="seg seg-neclar">Neclar</li>
-          <li class="seg seg-improbabil">Improbabil</li>
-          <li class="seg seg-fals">Fals</li>
+        <ol class="bara-verdict" id="bara-verdict">
+          <li class="seg seg-dovedit" data-verdict="Dovedit">Dovedit</li>
+          <li class="seg seg-probabil" data-verdict="Probabil">Probabil</li>
+          <li class="seg seg-neclar" data-verdict="Neclar">Neclar</li>
+          <li class="seg seg-improbabil" data-verdict="Improbabil">Improbabil</li>
+          <li class="seg seg-fals" data-verdict="Fals">Fals</li>
         </ol>
+        <p class="verdict-explicatie" id="verdict-explicatie">La final, bara arată verdictul tău, după procentul de răspunsuri corecte.</p>
       </section>
     </main>
 

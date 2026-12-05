@@ -930,6 +930,57 @@ button:disabled {
   grid-column: 1 / -1;
 }
 
+/* =========================================================
+   VERDICT ȘI PROVOCAREA ZILEI (Etapa 5)
+   ========================================================= */
+
+/* Când există un verdict, celelalte segmente se estompează */
+.bara-verdict.are-verdict .seg {
+  opacity: 0.3;
+}
+
+.bara-verdict.are-verdict .seg.ales {
+  opacity: 1;
+  outline: 3px solid var(--text);
+  outline-offset: -3px;
+  box-shadow: inset 0 0 0 6px rgba(0, 0, 0, 0.35);
+  font-size: 12px;
+}
+
+.verdict-explicatie {
+  margin-top: 8px;
+  font-size: 13px;
+  color: var(--text-gri);
+}
+
+.rezultat-verdict {
+  margin: -6px 0 14px;
+  font-family: var(--font-titlu);
+  font-weight: 900;
+  font-size: 22px;
+  text-transform: uppercase;
+  color: var(--galben);
+}
+
+.caseta-zilnic {
+  margin-bottom: 18px;
+  padding: 14px;
+  border: 2px solid var(--galben);
+  border-radius: 10px;
+}
+
+.caseta-zilnic .buton-galben {
+  width: 100%;
+}
+
+.zilnic-serie {
+  margin: 4px 0 2px;
+  font-family: var(--font-titlu);
+  font-weight: 900;
+  font-size: 26px;
+  text-transform: uppercase;
+}
+
 /* Cine preferă mai puțină mișcare nu vede animații */
 @media (prefers-reduced-motion: reduce) {
   .sig-maneta { transition: none; }
@@ -1088,5 +1139,13 @@ button:disabled {
 
   .butoane-setari {
     grid-template-columns: repeat(3, 1fr);
+  }
+
+  .bara-verdict.are-verdict .seg.ales {
+    font-size: 15px;
+  }
+
+  .caseta-zilnic .buton-galben {
+    width: auto;
   }
 }

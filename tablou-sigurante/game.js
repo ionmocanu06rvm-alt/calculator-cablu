@@ -7,6 +7,7 @@
 // Numele „sertarelor” din localStorage (memoria browserului)
 const CHEIE_REGULI = "tablouSigurante.reguli";
 const CHEIE_VAZUTE = "tablouSigurante.cartiVazute";
+const CHEIE_ZILNIC = "tablouSigurante.provocareaZilei";
 
 // Regulile folosite acum în joc (se încarcă la pornire, mai jos)
 let REGULI = null;
@@ -117,6 +118,8 @@ const stare = {
 
 // Tot ce ține de jocul în desfășurare
 const joc = {
+  mod: "liber",           // liber = joc liber | zilnic = provocarea zilei
+  provocareRepetata: false, // true = provocarea de azi a fost deja terminată (nu mai crește seria)
   faza: "start",          // start | intrebare | raspuns | final
   carti: [],              // cărțile alese pentru jocul acesta
   index: 0,               // la a câta carte suntem
@@ -217,6 +220,27 @@ function pregatesteStart() {
     text += " Folosești setări salvate (vezi „Setări reguli”).";
   }
   el("start-info").textContent = text;
+
+  // Provocarea zilei
+  const zilnic = citesteZilnic();
+  const azi = ziDeAzi();
+  const serie = serieCurenta(zilnic);
+  const deRepetat = cartiActive().filter(function (c) {
+    return zilnic.repetitii[c.id] && zilnic.repetitii[c.id].scadenta <= azi;
+  }).length;
+
+  el("zilnic-serie").textContent = "Serie: " + textZile(serie);
+  el("buton-start-zilnic").disabled = numar === 0;
+  el("zilnic-info").textContent = zilnic.ultimaZiFacuta === azi
+    ? "Ai terminat provocarea de azi. O poți rejuca, dar seria crește doar mâine."
+    : cuDe(Math.min(REGULI.cartiPeZi, numar)) + " cărți azi" +
+      (deRepetat > 0 ? ", dintre care " + Math.min(deRepetat, REGULI.cartiPeZi) + " de repetat." : ".") +
+      " Viețile nu contează.";
+}
+
+// „1 zi”, „2 zile”, „20 de zile”
+function textZile(numar) {
+  return numar === 1 ? "1 zi" : cuDe(numar) + " zile";
 }
 
 // =========================================================
@@ -292,10 +316,177 @@ function alegeCarti(active) {
 }
 
 // =========================================================
+// PROVOCAREA ZILEI: zile, serie, repetiție spațiată
+// =========================================================
+
+// Data de azi, după ceasul telefonului, ca text: "2026-12-05"
+function formatZi(data) {
+  const luna = String(data.getMonth() + 1).padStart(2, "0");
+  const zi = String(data.getDate()).padStart(2, "0");
+  return data.getFullYear() + "-" + luna + "-" + zi;
+}
+
+function ziDeAzi() {
+  return formatZi(new Date());
+}
+
+// Adună (sau scade) zile la o dată de forma "2026-12-05"
+function adaugaZile(textZi, numar) {
+  const parti = textZi.split("-").map(Number);
+  return formatZi(new Date(parti[0], parti[1] - 1, parti[2] + numar));
+}
+
+// Ce ținem minte despre provocare:
+// serie = câte zile la rând; ultimaZiFacuta = ultima zi terminată;
+// repetitii = cărțile greșite și când revin; setAzi = cărțile alese azi
+function citesteZilnic() {
+  const gol = { serie: 0, ultimaZiFacuta: null, repetitii: {}, setAzi: null };
+  try {
+    const date = JSON.parse(localStorage.getItem(CHEIE_ZILNIC));
+    return date && typeof date === "object" ? Object.assign(gol, date) : gol;
+  } catch (eroare) {
+    return gol;
+  }
+}
+
+function salveazaZilnic(date) {
+  try {
+    localStorage.setItem(CHEIE_ZILNIC, JSON.stringify(date));
+  } catch (eroare) {
+    // fără memorie, provocarea merge, dar nu ține minte seria
+  }
+}
+
+// Seria contează doar dacă ultima provocare a fost azi sau ieri
+function serieCurenta(zilnic) {
+  const azi = ziDeAzi();
+  const valabila = zilnic.ultimaZiFacuta === azi || zilnic.ultimaZiFacuta === adaugaZile(azi, -1);
+  return valabila ? zilnic.serie : 0;
+}
+
+// Amestecă tipurile: ia pe rând câte o carte din fiecare tip
+function amestecaTipuri(lista) {
+  const grupe = {};
+  lista.forEach(function (carte) {
+    if (!grupe[carte.tip]) grupe[carte.tip] = [];
+    grupe[carte.tip].push(carte);
+  });
+  const tipuri = Object.keys(grupe);
+  if (REGULI.ordineAleatoare) amesteca(tipuri);
+
+  const rezultat = [];
+  while (rezultat.length < lista.length) {
+    tipuri.forEach(function (tip) {
+      if (grupe[tip].length > 0) rezultat.push(grupe[tip].shift());
+    });
+  }
+  return rezultat;
+}
+
+// Cărțile de azi: întâi cele de repetat, apoi cele nevăzute, apoi restul.
+// Rămân aceleași toată ziua (dacă reîncarci pagina sau rejoci).
+function alegeCartiZilnice(active) {
+  const zilnic = citesteZilnic();
+  const azi = ziDeAzi();
+
+  if (zilnic.setAzi && zilnic.setAzi.zi === azi) {
+    const pastrate = zilnic.setAzi.ids
+      .map(function (id) { return active.find(function (c) { return c.id === id; }); })
+      .filter(Boolean);
+    if (pastrate.length > 0) return pastrate;
+  }
+
+  const numar = Math.min(REGULI.cartiPeZi, active.length);
+  const deRepetat = active
+    .filter(function (c) { return zilnic.repetitii[c.id] && zilnic.repetitii[c.id].scadenta <= azi; })
+    .sort(function (a, b) { return zilnic.repetitii[a.id].scadenta < zilnic.repetitii[b.id].scadenta ? -1 : 1; });
+
+  const vazute = citesteVazute();
+  const restul = active.filter(function (c) { return !deRepetat.includes(c); });
+  const nevazute = restul.filter(function (c) { return !vazute.includes(c.id); });
+  const deja = restul.filter(function (c) { return vazute.includes(c.id); });
+  if (REGULI.ordineAleatoare) {
+    amesteca(nevazute);
+    amesteca(deja);
+  }
+
+  let alese = deRepetat.concat(amestecaTipuri(nevazute), amestecaTipuri(deja)).slice(0, numar);
+  if (REGULI.ordineAleatoare) amesteca(alese);
+
+  zilnic.setAzi = { zi: azi, ids: alese.map(function (c) { return c.id; }) };
+  salveazaZilnic(zilnic);
+  return alese;
+}
+
+// Repetiția spațiată: o carte greșită revine după repetitieZile[0] zile;
+// dacă o știi la repetare, revine după următorul interval; la final iese din listă.
+function actualizeazaRepetitia(carte, corect) {
+  if (joc.mod !== "zilnic" || joc.provocareRepetata) return;
+  const zilnic = citesteZilnic();
+  const azi = ziDeAzi();
+  const intervale = REGULI.repetitieZile;
+  const repetitie = zilnic.repetitii[carte.id];
+
+  if (!corect) {
+    zilnic.repetitii[carte.id] = { treapta: 0, scadenta: adaugaZile(azi, intervale[0]) };
+  } else if (repetitie && repetitie.scadenta <= azi) {
+    const treapta = repetitie.treapta + 1;
+    if (treapta >= intervale.length) {
+      delete zilnic.repetitii[carte.id]; // ai învățat-o
+    } else {
+      zilnic.repetitii[carte.id] = { treapta: treapta, scadenta: adaugaZile(azi, intervale[treapta]) };
+    }
+  }
+  salveazaZilnic(zilnic);
+}
+
+// La finalul provocării: crește seria (o singură dată pe zi)
+function inchieProvocarea() {
+  const zilnic = citesteZilnic();
+  const azi = ziDeAzi();
+  if (!joc.provocareRepetata) {
+    zilnic.serie = zilnic.ultimaZiFacuta === adaugaZile(azi, -1) ? zilnic.serie + 1 : 1;
+    zilnic.ultimaZiFacuta = azi;
+    salveazaZilnic(zilnic);
+  }
+  return serieCurenta(zilnic);
+}
+
+// =========================================================
+// VERDICTUL
+// =========================================================
+
+// Primul prag atins, în ordinea din reguli (Dovedit, Probabil, ...); altfel „Fals”
+function calculeazaVerdict(procent) {
+  const praguri = REGULI.praguriVerdict;
+  const nume = Object.keys(praguri).find(function (n) { return procent >= praguri[n]; });
+  return nume || "Fals";
+}
+
+function arataVerdictul(verdict, procent) {
+  el("bara-verdict").classList.add("are-verdict");
+  document.querySelectorAll(".seg").forEach(function (seg) {
+    seg.classList.toggle("ales", seg.dataset.verdict === verdict);
+  });
+  el("verdict-explicatie").textContent =
+    "Verdictul tău: " + verdict + " (" + procent + "% răspunsuri corecte).";
+}
+
+function stergeVerdictul() {
+  el("bara-verdict").classList.remove("are-verdict");
+  document.querySelectorAll(".seg").forEach(function (seg) {
+    seg.classList.remove("ales");
+  });
+  el("verdict-explicatie").textContent =
+    "La final, bara arată verdictul tău, după procentul de răspunsuri corecte.";
+}
+
+// =========================================================
 // DESFĂȘURAREA JOCULUI
 // =========================================================
 
-function jocNou() {
+// mod: "liber" (joc liber) sau "zilnic" (provocarea zilei)
+function jocNou(mod) {
   opresteCronometru();
   const active = cartiActive();
   if (active.length === 0) {
@@ -303,16 +494,23 @@ function jocNou() {
     return;
   }
 
+  joc.mod = mod === "zilnic" ? "zilnic" : "liber";
+  joc.provocareRepetata = joc.mod === "zilnic" && citesteZilnic().ultimaZiFacuta === ziDeAzi();
   stare.sarite.clear();
-  joc.carti = alegeCarti(active);
+  stergeVerdictul();
+  joc.carti = joc.mod === "zilnic" ? alegeCartiZilnice(active) : alegeCarti(active);
   joc.index = 0;
   joc.scor = 0;
   joc.vieti = REGULI.vieti;
   joc.corecte = 0;
   joc.raspunse = 0;
-  joc.mesajInceput = REGULI.numarRunde > active.length
+  const runde = joc.mod === "zilnic" ? REGULI.cartiPeZi : REGULI.numarRunde;
+  joc.mesajInceput = runde > active.length
     ? "Sunt doar " + cuDe(active.length) + " cărți active, așa că jocul are " + cuDe(active.length) + " runde."
     : "";
+  if (joc.provocareRepetata) {
+    joc.mesajInceput = (joc.mesajInceput + " Rejoci provocarea de azi: seria nu crește.").trim();
+  }
 
   el("rezultat").hidden = true;
   el("carte").hidden = false;
@@ -461,7 +659,7 @@ function apasaSiguranta(id) {
 // Click pe Q0: „Argument curat” în timpul jocului, „Resetează tabloul” la final
 function apasaQ0() {
   if (joc.faza === "final") {
-    jocNou();
+    jocNou(joc.mod); // același mod de joc
     return;
   }
   if (joc.faza !== "intrebare") return;
@@ -518,9 +716,10 @@ function finalizeaza(rezultat, detalii) {
   }
   joc.scor += puncte;
   joc.raspunse++;
-  if (rezultat !== "corect" && REGULI.vieti > 0) {
+  if (rezultat !== "corect" && areVieti()) {
     joc.vieti--;
   }
+  actualizeazaRepetitia(carte, rezultat === "corect");
 
   // Siguranțele bune sar, cele greșite clipesc
   apasate.forEach(function (id) {
@@ -623,8 +822,13 @@ function arataExplicatia(rezultat, puncte) {
   el("buton-urmatoarea").focus({ preventScroll: true });
 }
 
+// Viețile contează doar în jocul liber și doar dacă regula nu e 0 (nelimitate)
+function areVieti() {
+  return joc.mod === "liber" && REGULI.vieti > 0;
+}
+
 function esteUltimaRunda() {
-  const faraVieti = REGULI.vieti > 0 && joc.vieti <= 0;
+  const faraVieti = areVieti() && joc.vieti <= 0;
   return faraVieti || joc.index >= joc.carti.length - 1;
 }
 
@@ -644,12 +848,24 @@ function terminaJocul() {
   joc.faza = "final";
   curataMarcaje();
 
-  const faraVieti = REGULI.vieti > 0 && joc.vieti <= 0;
+  const faraVieti = areVieti() && joc.vieti <= 0;
   const procent = joc.raspunse > 0 ? Math.round(joc.corecte / joc.raspunse * 100) : 0;
+  const verdict = calculeazaVerdict(procent);
 
-  el("rezultat-motiv").textContent = faraVieti
-    ? "Ai rămas fără vieți."
-    : "Ai terminat toate rundele.";
+  if (joc.mod === "zilnic") {
+    const serie = inchieProvocarea();
+    el("rezultat-titlu").textContent = "Provocarea zilei: gata";
+    el("rezultat-motiv").textContent = (joc.provocareRepetata
+      ? "Ai rejucat provocarea de azi. "
+      : "Ai terminat provocarea de azi. ") + "Serie: " + textZile(serie) + " la rând.";
+  } else {
+    el("rezultat-titlu").textContent = "Joc terminat";
+    el("rezultat-motiv").textContent = faraVieti
+      ? "Ai rămas fără vieți."
+      : "Ai terminat toate rundele.";
+  }
+  el("rezultat-verdict").textContent = "Verdict: " + verdict;
+  arataVerdictul(verdict, procent);
   el("rezultat-scor").textContent = joc.scor;
   el("rezultat-procent").textContent = procent + "%";
   el("rezultat-corecte").textContent = joc.corecte + "/" + joc.raspunse;
@@ -669,9 +885,13 @@ function terminaJocul() {
 function actualizeazaBara() {
   el("info-runda").textContent = "Runda " + (joc.index + 1) + "/" + joc.carti.length;
   el("info-scor").textContent = "Scor " + joc.scor;
-  el("info-vieti").textContent = REGULI.vieti > 0
-    ? "Vieți " + joc.vieti + "/" + REGULI.vieti
-    : "Vieți nelimitate";
+  if (joc.mod === "zilnic") {
+    el("info-vieti").textContent = "Provocarea zilei";
+  } else {
+    el("info-vieti").textContent = areVieti()
+      ? "Vieți " + joc.vieti + "/" + REGULI.vieti
+      : "Vieți nelimitate";
+  }
 }
 
 // Manetele, selecțiile, Q0 și contorul
@@ -1094,7 +1314,8 @@ deseneazaTabloul();
 el("buton-reset").addEventListener("click", apasaQ0);
 el("buton-verifica").addEventListener("click", verificaDubla);
 el("buton-urmatoarea").addEventListener("click", urmatoarea);
-el("buton-start-joc").addEventListener("click", jocNou);
+el("buton-start-joc").addEventListener("click", function () { jocNou("liber"); });
+el("buton-start-zilnic").addEventListener("click", function () { jocNou("zilnic"); });
 el("buton-start-setari").addEventListener("click", deschideSetari);
 el("buton-setari-inapoi").addEventListener("click", function () { arataEcran("start"); });
 el("buton-salveaza").addEventListener("click", salveazaSetari);
@@ -1113,9 +1334,9 @@ el("formular-setari").addEventListener("submit", function (e) {
   e.preventDefault(); // Enter într-un câmp nu reîncarcă pagina
   salveazaSetari();
 });
-el("buton-joc-nou").addEventListener("click", jocNou);
+el("buton-joc-nou").addEventListener("click", function () { jocNou("liber"); });
 el("buton-meniu").addEventListener("click", function () { arataEcran("start"); });
-el("rezultat-joc-nou").addEventListener("click", jocNou);
+el("rezultat-joc-nou").addEventListener("click", function () { jocNou("liber"); });
 el("rezultat-meniu").addEventListener("click", function () { arataEcran("start"); });
 
 actualizeazaEcranul();
